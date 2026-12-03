@@ -71,7 +71,7 @@ export function ArticleCard({
             {article.excerpt}
           </p>
         ) : null}
-        <ThemeChips topics={article.topics} className="mt-3" />
+        <ThemeChips topics={article.topics} max={1} className="mt-3" />
         <p className="mt-4 text-sm">
           <span className="font-medium">{author.name}</span>
           {profession ? (

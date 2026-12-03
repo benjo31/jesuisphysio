@@ -5,10 +5,17 @@ import { notFound } from "next/navigation";
 import { ArrowLeftIcon, ClockIcon } from "@phosphor-icons/react/dist/ssr";
 import { ArticleViewPing } from "@/components/content/article-view-ping";
 import { Markdown } from "@/components/content/markdown";
-import { StatusBadge } from "@/components/ui/badges";
+import {
+  ContentTypeBadge,
+  StatusBadge,
+  ThemeChips,
+} from "@/components/ui/badges";
 import { Container } from "@/components/ui/container";
 import { ShareRow } from "@/components/ui/share-row";
 import { getArticle, listArticles } from "@/lib/data/articles";
+import { listDebates } from "@/lib/data/debates";
+import { listResources } from "@/lib/data/resources";
+import { related } from "@/lib/related";
 import { byline, formatDate, professionLabel, readingTime } from "@/lib/format";
 import { isOptimizable } from "@/lib/images";
 
@@ -43,7 +50,23 @@ export default async function ArticlePage({ params }: Props) {
   const profession = professionLabel(author.profession);
   const path = `/actualites/${article.slug}`;
 
-  const others = (await listArticles(4)).filter((a) => a.id !== article.id).slice(0, 3);
+  const [articlePool, resourcePool, debatePool] = await Promise.all([
+    listArticles(60),
+    listResources({ limit: 120 }),
+    listDebates({ limit: 60 }),
+  ]);
+
+  // Apparentes par thematiques (V3 §10). A defaut, les dernieres actualites.
+  const relatedArticles = related(article, articlePool);
+  const others =
+    relatedArticles.length > 0
+      ? relatedArticles
+      : articlePool.filter((a) => a.id !== article.id).slice(0, 3);
+  const relatedResources = related(article, resourcePool);
+  const relatedDebates = related(article, debatePool);
+  const debateHref = relatedDebates[0]
+    ? `/debats/${relatedDebates[0].space}/${relatedDebates[0].slug}`
+    : "/debats";
 
   return (
     <article className="pb-4">
@@ -85,6 +108,15 @@ export default async function ArticlePage({ params }: Props) {
             </p>
           ) : null}
 
+          {article.content_type || article.topics.length > 0 ? (
+            <div className="mt-5 flex flex-wrap items-center gap-2">
+              {article.content_type ? (
+                <ContentTypeBadge type={article.content_type} />
+              ) : null}
+              <ThemeChips topics={article.topics} max={2} />
+            </div>
+          ) : null}
+
           <div className="mt-7 flex flex-wrap items-center justify-between gap-4 border-t border-[var(--border)] pt-5">
             <p className="text-sm">
               <span className="font-medium">{author.name}</span>
@@ -124,7 +156,7 @@ export default async function ArticlePage({ params }: Props) {
             label="Faire circuler"
           />
           <Link
-            href="/debats"
+            href={debateHref}
             className="text-sm font-medium text-[var(--accent)] underline underline-offset-4"
           >
             En débattre
@@ -132,30 +164,95 @@ export default async function ArticlePage({ params }: Props) {
         </div>
       </Container>
 
-      {others.length > 0 ? (
+      {others.length + relatedResources.length + relatedDebates.length > 0 ? (
         <Container className="mt-16 border-t border-[var(--border)] pt-10">
           <h2 className="display-md text-xl">À lire ensuite</h2>
-          <ul className="mt-6 grid gap-x-8 gap-y-8 sm:grid-cols-3">
-            {others.map((other) => (
-              <li key={other.id}>
-                <p className="kicker">
-                  {formatDate(other.published_at ?? other.created_at)}
-                </p>
-                <h3 className="display-md mt-2 text-base leading-snug">
-                  <Link
-                    href={`/actualites/${other.slug}`}
-                    className="transition-colors hover:text-[var(--accent)]"
-                  >
-                    {other.title}
-                  </Link>
-                </h3>
-              </li>
-            ))}
-          </ul>
+          <div className="mt-6 grid gap-x-8 gap-y-10 sm:grid-cols-3">
+            {others.length > 0 ? (
+              <RelatedColumn
+                title={relatedArticles.length > 0 ? "Actualités apparentées" : "Dernières actualités"}
+                items={others.map((other) => ({
+                  key: other.id,
+                  meta: formatDate(other.published_at ?? other.created_at),
+                  label: other.title,
+                  href: `/actualites/${other.slug}`,
+                }))}
+              />
+            ) : null}
+            {relatedResources.length > 0 ? (
+              <RelatedColumn
+                title="Ressources apparentées"
+                items={relatedResources.map((r) => ({
+                  key: r.id,
+                  meta: r.topics[0]?.name ?? formatDate(r.published_at ?? r.created_at),
+                  label: r.title,
+                  href: r.url,
+                  external: true,
+                }))}
+              />
+            ) : null}
+            {relatedDebates.length > 0 ? (
+              <RelatedColumn
+                title="Débats apparentés"
+                items={relatedDebates.map((d) => ({
+                  key: d.id,
+                  meta: `${d.votes_total} ${d.votes_total > 1 ? "votes" : "vote"}`,
+                  label: d.question,
+                  href: `/debats/${d.space}/${d.slug}`,
+                }))}
+              />
+            ) : null}
+          </div>
         </Container>
       ) : null}
 
       <ArticleViewPing slug={article.slug} />
     </article>
+  );
+}
+
+function RelatedColumn({
+  title,
+  items,
+}: {
+  title: string;
+  items: {
+    key: string;
+    meta: string;
+    label: string;
+    href: string;
+    external?: boolean;
+  }[];
+}) {
+  return (
+    <section>
+      <h3 className="kicker border-b border-[var(--border)] pb-2">{title}</h3>
+      <ul className="mt-4 space-y-5">
+        {items.map((item) => (
+          <li key={item.key}>
+            <p className="kicker">{item.meta}</p>
+            <p className="display-md mt-1.5 text-base leading-snug">
+              {item.external ? (
+                <a
+                  href={item.href}
+                  target="_blank"
+                  rel="noreferrer noopener"
+                  className="transition-colors hover:text-[var(--accent)]"
+                >
+                  {item.label}
+                </a>
+              ) : (
+                <Link
+                  href={item.href}
+                  className="transition-colors hover:text-[var(--accent)]"
+                >
+                  {item.label}
+                </Link>
+              )}
+            </p>
+          </li>
+        ))}
+      </ul>
+    </section>
   );
 }

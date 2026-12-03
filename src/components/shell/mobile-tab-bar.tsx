@@ -7,7 +7,7 @@ import {
   ChatsCircleIcon,
   FilesIcon,
   HouseIcon,
-  PlusCircleIcon,
+  UsersThreeIcon,
 } from "@phosphor-icons/react/dist/ssr";
 import { isActivePath } from "@/lib/nav";
 
@@ -16,7 +16,7 @@ const TABS = [
   { href: "/actualites", label: "Actus", Icon: ArticleIcon },
   { href: "/debats", label: "Débats", Icon: ChatsCircleIcon },
   { href: "/ressources", label: "Ressources", Icon: FilesIcon },
-  { href: "/contribuer", label: "Contribuer", Icon: PlusCircleIcon },
+  { href: "/jsp", label: "JSP", Icon: UsersThreeIcon },
 ];
 
 export function MobileTabBar() {

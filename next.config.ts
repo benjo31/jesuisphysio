@@ -1,6 +1,10 @@
 import type { NextConfig } from "next";
 
 const nextConfig: NextConfig = {
+  // L'ancienne page « À propos » est remplacee par la page JSP.
+  async redirects() {
+    return [{ source: "/a-propos", destination: "/jsp", permanent: true }];
+  },
   turbopack: {
     root: __dirname,
   },

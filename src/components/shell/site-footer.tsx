@@ -24,7 +24,7 @@ export function SiteFooter() {
             <FooterLink href="/actualites">Actualités</FooterLink>
             <FooterLink href="/ressources">Ressources</FooterLink>
             <FooterLink href="/debats">Débats</FooterLink>
-            <FooterLink href="/a-propos">À propos</FooterLink>
+            <FooterLink href="/jsp">JSP</FooterLink>
           </FooterCol>
 
           <FooterCol title="Espaces de débat">

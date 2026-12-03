@@ -1,7 +1,7 @@
 "use client";
 
 import { useActionState, useState } from "react";
-import { PaperPlaneTiltIcon } from "@phosphor-icons/react/dist/ssr";
+import { LightbulbIcon, PaperPlaneTiltIcon } from "@phosphor-icons/react/dist/ssr";
 import { createDebate } from "@/lib/actions/contributions";
 import { EMPTY_STATE } from "@/lib/actions/form-state";
 import { SPACES, type DebateSpace } from "@/lib/constants";
@@ -53,12 +53,26 @@ export function DebateForm({
         </div>
       </fieldset>
 
+      <aside className="mt-8 flex items-start gap-4 rounded-card border border-[var(--border)] bg-[var(--surface-secondary)] p-5">
+        <span className="grid size-10 shrink-0 place-items-center rounded-full bg-[var(--background)] text-[var(--accent)]">
+          <LightbulbIcon size={20} weight="duotone" />
+        </span>
+        <div>
+          <p className="text-sm font-semibold">Aide à la formulation</p>
+          <p className="mt-1 text-sm leading-relaxed text-[var(--muted)]">
+            Une bonne question fait réagir et donne envie d&apos;expliquer
+            pourquoi. Elle révèle les positions, mais aussi leurs conditions et
+            leurs nuances.
+          </p>
+        </div>
+      </aside>
+
       <Field
         id="question"
         label="Votre question"
         error={state.fieldErrors?.question}
         hint="Elle doit pouvoir se trancher par oui ou par non."
-        className="mt-8"
+        className="mt-6"
       >
         <input
           id="question"

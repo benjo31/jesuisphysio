@@ -105,7 +105,7 @@ export function ResourceCard({ resource }: { resource: ResourceWithTopics }) {
           </p>
         ) : null}
 
-        <ThemeChips topics={resource.topics} className="mt-3" />
+        <ThemeChips topics={resource.topics} max={1} className="mt-3" />
 
         <p className="mt-auto pt-3 text-xs text-[var(--muted)]">
           {author.name}

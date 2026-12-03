@@ -1,6 +1,16 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { FolderOpenIcon } from "@phosphor-icons/react/dist/ssr";
+import {
+  Count,
+  FilterGroup,
+  FilterLink,
+  PERIODS,
+  SearchBox,
+  inPeriod,
+  normalize,
+  parsePeriod,
+} from "@/components/content/filters";
 import { ResourceCard } from "@/components/content/resource-card";
 import { Container, PageHeader } from "@/components/ui/container";
 import { EmptyState } from "@/components/ui/empty-state";
@@ -12,40 +22,46 @@ import {
   type ResourceKind,
 } from "@/lib/constants";
 import { listResources, listTopics } from "@/lib/data/resources";
-import { groupTopics } from "@/lib/topics";
+import { groupTopics, topicNumber } from "@/lib/topics";
 
 export const revalidate = 60;
 
 export const metadata: Metadata = {
   title: "Ressources",
   description:
-    "Documents, vidéos et liens de référence sur la réforme tarifaire de la physiothérapie, classés par thématique.",
+    "Documents, données, analyses et outils utiles au-delà de leur date de publication, classés selon les treize thématiques communes.",
 };
 
-type Props = {
-  searchParams: Promise<{ theme?: string; type?: string; forme?: string }>;
+type Params = {
+  q?: string;
+  theme?: string;
+  type?: string;
+  forme?: string;
+  periode?: string;
 };
+
+type Props = { searchParams: Promise<Params> };
 
 const KINDS = Object.keys(RESOURCE_KIND_LABEL) as ResourceKind[];
 const FORMES = CONTENT_TYPES.map((c) => c.value);
 
-function href(next: {
-  theme?: string;
-  type?: string;
-  forme?: string;
-}): string {
+function href(next: Params): string {
   const params = new URLSearchParams();
-  if (next.theme) params.set("theme", next.theme);
-  if (next.type) params.set("type", next.type);
-  if (next.forme) params.set("forme", next.forme);
+  for (const [key, value] of Object.entries(next)) {
+    if (value) params.set(key, value);
+  }
   const q = params.toString();
   return q ? `/ressources?${q}` : "/ressources";
 }
 
 export default async function RessourcesPage({ searchParams }: Props) {
-  const { theme, type, forme } = await searchParams;
-  const [topics, all] = await Promise.all([listTopics(), listResources({ limit: 200 })]);
+  const { q, theme, type, forme, periode } = await searchParams;
+  const [topics, all] = await Promise.all([
+    listTopics(),
+    listResources({ limit: 200 }),
+  ]);
 
+  const query = q?.trim() ? q.trim() : undefined;
   const activeKind = KINDS.includes(type as ResourceKind)
     ? (type as ResourceKind)
     : undefined;
@@ -53,12 +69,28 @@ export default async function RessourcesPage({ searchParams }: Props) {
   const activeForme = FORMES.includes(forme as ContentType)
     ? (forme as ContentType)
     : undefined;
+  const activePeriod = parsePeriod(periode);
+  const state: Params = {
+    q: query,
+    theme: activeTheme,
+    type: activeKind,
+    forme: activeForme,
+    periode: activePeriod,
+  };
 
+  const needle = query ? normalize(query) : null;
   const shown = all.filter(
     (r) =>
+      (!needle ||
+        normalize(
+          [r.title, r.description ?? "", ...r.topics.map((t) => t.name)].join(
+            " ",
+          ),
+        ).includes(needle)) &&
       (!activeTheme || r.topics.some((t) => t.slug === activeTheme)) &&
       (!activeKind || r.kind === activeKind) &&
-      (!activeForme || r.content_type === activeForme),
+      (!activeForme || r.content_type === activeForme) &&
+      inPeriod(r.published_at ?? r.created_at, activePeriod),
   );
 
   const countByTopic = new Map<string, number>();
@@ -71,12 +103,15 @@ export default async function RessourcesPage({ searchParams }: Props) {
   }
 
   const groups = groupTopics(topics);
+  const filtered = Boolean(
+    query || activeTheme || activeKind || activeForme || activePeriod,
+  );
 
   return (
     <Container className="py-10 sm:py-14">
       <PageHeader
         title="Ressources"
-        lead="Documents officiels, analyses, vidéos et supports de campagne. Chacun peut en déposer un : il est relu avant publication."
+        lead="Documents officiels, études, analyses et outils à retrouver au-delà de leur date de publication. Chacun peut en déposer un : il est relu avant publication."
         action={
           <Link
             href="/contribuer/ressource"
@@ -87,38 +122,59 @@ export default async function RessourcesPage({ searchParams }: Props) {
         }
       />
 
-      <div className="mt-10 grid gap-8 lg:grid-cols-[240px_1fr] lg:gap-12">
-        <aside className="lg:sticky lg:top-24 lg:self-start">
-          <FilterGroup label="Thématique">
+      <div className="mt-10 max-w-2xl">
+        <SearchBox
+          action="/ressources"
+          value={query}
+          keep={{ theme: activeTheme, type: activeKind, forme: activeForme, periode: activePeriod }}
+          placeholder="Rechercher une ressource"
+        />
+      </div>
+
+      <div className="mt-10 grid gap-8 lg:grid-cols-[260px_1fr] lg:gap-12">
+        <aside className="space-y-8 lg:sticky lg:top-24 lg:self-start">
+          <FilterGroup label="Thématique" open>
             <FilterLink
-              href={href({ type, forme })}
+              href={href({ ...state, theme: undefined })}
               active={!activeTheme}
             >
               Toutes
               <Count value={all.length} />
             </FilterLink>
             {groups.map((group) => (
-              <div key={group.group} className="lg:mt-2">
-                <p className="mt-2 hidden px-0 py-1 text-[11px] font-semibold uppercase tracking-wide text-[var(--muted)] lg:block">
-                  {group.label}
-                </p>
-                {group.items.map((topic) => (
-                  <FilterLink
-                    key={topic.id}
-                    href={href({ theme: topic.slug, type, forme })}
-                    active={activeTheme === topic.slug}
-                  >
-                    {topic.name}
-                    <Count value={countByTopic.get(topic.slug) ?? 0} />
-                  </FilterLink>
-                ))}
+              <div key={group.group} className="contents lg:block">
+                {groups.length > 1 ? (
+                  <p className="mt-2 hidden py-1 text-[11px] font-semibold uppercase tracking-wide text-[var(--muted)] lg:block">
+                    {group.label}
+                  </p>
+                ) : null}
+                {group.items.map((topic) => {
+                  const n = topicNumber(topic);
+                  return (
+                    <FilterLink
+                      key={topic.id}
+                      href={href({ ...state, theme: topic.slug })}
+                      active={activeTheme === topic.slug}
+                    >
+                      <span className="flex gap-2">
+                        {n ? (
+                          <span className="data w-5 shrink-0 text-[var(--muted)]">
+                            {n}
+                          </span>
+                        ) : null}
+                        {topic.name}
+                      </span>
+                      <Count value={countByTopic.get(topic.slug) ?? 0} />
+                    </FilterLink>
+                  );
+                })}
               </div>
             ))}
           </FilterGroup>
 
-          <FilterGroup label="Type de contenu" className="mt-8">
+          <FilterGroup label="Type de ressource" open={Boolean(activeForme)}>
             <FilterLink
-              href={href({ theme, type })}
+              href={href({ ...state, forme: undefined })}
               active={!activeForme}
             >
               Tous
@@ -126,7 +182,7 @@ export default async function RessourcesPage({ searchParams }: Props) {
             {CONTENT_TYPES.map((c) => (
               <FilterLink
                 key={c.value}
-                href={href({ theme, type, forme: c.value })}
+                href={href({ ...state, forme: c.value })}
                 active={activeForme === c.value}
               >
                 {c.label}
@@ -134,14 +190,35 @@ export default async function RessourcesPage({ searchParams }: Props) {
             ))}
           </FilterGroup>
 
-          <FilterGroup label="Format" className="mt-8">
-            <FilterLink href={href({ theme, forme })} active={!activeKind}>
+          <FilterGroup label="Date" open={Boolean(activePeriod)}>
+            <FilterLink
+              href={href({ ...state, periode: undefined })}
+              active={!activePeriod}
+            >
+              Toutes
+            </FilterLink>
+            {PERIODS.map((p) => (
+              <FilterLink
+                key={p.value}
+                href={href({ ...state, periode: p.value })}
+                active={activePeriod === p.value}
+              >
+                {p.label}
+              </FilterLink>
+            ))}
+          </FilterGroup>
+
+          <FilterGroup label="Format" open={Boolean(activeKind)}>
+            <FilterLink
+              href={href({ ...state, type: undefined })}
+              active={!activeKind}
+            >
               Tous
             </FilterLink>
             {KINDS.map((kind) => (
               <FilterLink
                 key={kind}
-                href={href({ theme, type: kind, forme })}
+                href={href({ ...state, type: kind })}
                 active={activeKind === kind}
               >
                 {RESOURCE_KIND_LABEL[kind]}
@@ -162,16 +239,29 @@ export default async function RessourcesPage({ searchParams }: Props) {
               }
               description={
                 all.length === 0
-                  ? "La bibliothèque se construit avec vous. Déposez un PDF, une vidéo ou un lien utile à la compréhension de la réforme."
-                  : "Essayez une autre thématique ou un autre format, ou proposez la ressource qui manque."
+                  ? "La bibliothèque se construit avec vous. Déposez un document, une étude ou un outil utile à la profession."
+                  : "Essayez une autre recherche ou un autre filtre, ou proposez la ressource qui manque."
               }
               actionHref="/contribuer/ressource"
               actionLabel="Déposer une ressource"
             />
           ) : (
             <>
-              <p className="data text-[var(--muted)]">
-                {shown.length} {shown.length > 1 ? "ressources" : "ressource"}
+              <p className="data flex flex-wrap items-center gap-x-4 gap-y-1 text-[var(--muted)]">
+                <span>
+                  {shown.length}{" "}
+                  {shown.length > 1 ? "ressources" : "ressource"}
+                  {query ? ` pour « ${query} »` : ""}
+                </span>
+                {filtered ? (
+                  <Link
+                    href="/ressources"
+                    scroll={false}
+                    className="text-sm text-[var(--accent)] underline underline-offset-4"
+                  >
+                    Réinitialiser
+                  </Link>
+                ) : null}
               </p>
               <div className="mt-5 grid gap-4 sm:grid-cols-2">
                 {shown.map((resource, i) => (
@@ -186,51 +276,4 @@ export default async function RessourcesPage({ searchParams }: Props) {
       </div>
     </Container>
   );
-}
-
-function FilterGroup({
-  label,
-  children,
-  className = "",
-}: {
-  label: string;
-  children: React.ReactNode;
-  className?: string;
-}) {
-  return (
-    <div className={className}>
-      <p className="kicker">{label}</p>
-      <div className="no-scrollbar mt-3 flex gap-2 overflow-x-auto pb-1 lg:flex-col lg:gap-0 lg:overflow-visible lg:pb-0">
-        {children}
-      </div>
-    </div>
-  );
-}
-
-function FilterLink({
-  href,
-  active,
-  children,
-}: {
-  href: string;
-  active: boolean;
-  children: React.ReactNode;
-}) {
-  return (
-    <Link
-      href={href}
-      aria-current={active ? "true" : undefined}
-      className={`flex shrink-0 items-center justify-between gap-3 whitespace-nowrap rounded-full border px-3.5 py-1.5 text-sm transition-colors lg:rounded-none lg:border-0 lg:border-b lg:border-[var(--border)] lg:px-0 lg:py-2.5 ${
-        active
-          ? "border-[var(--accent)] text-[var(--accent)] lg:font-semibold"
-          : "border-[var(--border)] text-[var(--muted)] hover:text-[var(--foreground)] lg:border-[var(--border)]"
-      }`}
-    >
-      {children}
-    </Link>
-  );
-}
-
-function Count({ value }: { value: number }) {
-  return <span className="data text-[var(--muted)]">{value}</span>;
 }

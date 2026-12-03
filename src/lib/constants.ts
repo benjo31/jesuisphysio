@@ -168,39 +168,42 @@ export const CONTENT_TYPES: {
   label: string;
   blurb: string;
 }[] = [
-  {
-    value: "revue_presse",
-    label: "Revue de presse",
-    blurb: "Article ou contenu provenant d'un média externe.",
-  },
+  // Libelles alignes sur l'architecture V3. Les valeurs techniques restent
+  // celles de la base jusqu'a la migration (ressource -> Ressource pratique,
+  // communication -> Position ou communication, discussion -> Analyse).
   {
     value: "etude_donnees",
     label: "Étude et données",
-    blurb: "Résultats de recherche, statistiques, enquêtes ou rapports.",
+    blurb: "Recherche, statistiques, enquête ou rapport.",
   },
   {
-    value: "ressource",
-    label: "Ressource",
-    blurb: "Guide, outil, modèle, document ou support utile.",
-  },
-  {
-    value: "communication",
-    label: "Communication",
-    blurb: "Message, position officielle, information institutionnelle ou campagne.",
+    value: "revue_presse",
+    label: "Revue de presse",
+    blurb: "Contenu provenant d'un média externe.",
   },
   {
     value: "discussion",
-    label: "Discussion",
-    blurb: "Question, retour d'expérience, débat ou demande d'avis.",
+    label: "Analyse",
+    blurb: "Mise en perspective ou lecture critique.",
+  },
+  {
+    value: "communication",
+    label: "Position ou communication",
+    blurb: "Prise de position, communiqué ou information officielle.",
+  },
+  {
+    value: "ressource",
+    label: "Ressource pratique",
+    blurb: "Guide, outil, modèle ou support.",
   },
 ];
 
 export const CONTENT_TYPE_LABEL: Record<ContentType, string> = {
   revue_presse: "Revue de presse",
   etude_donnees: "Étude et données",
-  ressource: "Ressource",
-  communication: "Communication",
-  discussion: "Discussion",
+  ressource: "Ressource pratique",
+  communication: "Position ou communication",
+  discussion: "Analyse",
 };
 
 /* -------------------------------------------------------------------------- */

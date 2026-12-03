@@ -8,28 +8,34 @@ export type NavItem = {
 
 export const NAV: NavItem[] = [
   {
+    href: "/",
+    label: "Accueil",
+    short: "Accueil",
+    description: "Le sujet du moment, les débats en cours et les dernières publications.",
+  },
+  {
     href: "/actualites",
     label: "Actualités",
     short: "Actus",
-    description: "Ce qui se passe autour de la réforme, raconté par la branche.",
-  },
-  {
-    href: "/ressources",
-    label: "Ressources",
-    short: "Ressources",
-    description: "Documents, vidéos et modèles à réutiliser librement.",
+    description: "Ce qui vient de se passer, classé par thématique et par type.",
   },
   {
     href: "/debats",
     label: "Débats",
     short: "Débats",
-    description: "Trois espaces, une question par débat, deux positions.",
+    description: "Une question précise, des points de vue argumentés.",
   },
   {
-    href: "/a-propos",
-    label: "À propos",
-    short: "À propos",
-    description: "Qui porte la campagne et comment y participer.",
+    href: "/ressources",
+    label: "Ressources",
+    short: "Ressources",
+    description: "Documents, données, analyses et outils à retrouver dans la durée.",
+  },
+  {
+    href: "/jsp",
+    label: "JSP",
+    short: "JSP",
+    description: "Identité, principes fondateurs, engagement et histoire du collectif.",
   },
 ];
 

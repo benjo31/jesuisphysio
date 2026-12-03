@@ -52,7 +52,7 @@ export function ResourceTopicControl({
         ))}
         <p className="flex items-center gap-1.5 text-xs font-medium text-[var(--muted)]">
           <TagIcon size={14} weight="bold" />
-          Étiquettes
+          Thématiques
         </p>
         <div className="mt-2 space-y-2">
           {groups.map((group) => (

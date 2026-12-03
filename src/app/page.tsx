@@ -53,10 +53,10 @@ export default async function HomePage() {
                   <ArrowRightIcon size={16} weight="bold" />
                 </Link>
                 <Link
-                  href="/a-propos"
+                  href="/jsp"
                   className="inline-flex items-center rounded-full border border-[var(--border)] px-5 py-3 text-sm font-semibold transition-colors hover:bg-[var(--surface-secondary)] active:scale-[0.97]"
                 >
-                  Comprendre la réforme
+                  Découvrir le collectif
                 </Link>
               </div>
             </div>
@@ -149,10 +149,10 @@ export default async function HomePage() {
 
           <div className="mt-10 flex flex-wrap items-center gap-4">
             <Link
-              href="/a-propos"
+              href="/jsp"
               className="inline-flex items-center gap-2 rounded-full border border-[var(--border)] px-5 py-3 text-sm font-semibold transition-colors hover:bg-[var(--surface-secondary)] active:scale-[0.97]"
             >
-              Comprendre la réforme en détail
+              Nos principes fondateurs
               <ArrowRightIcon size={16} weight="bold" />
             </Link>
             <a

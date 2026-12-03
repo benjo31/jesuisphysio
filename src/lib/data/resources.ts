@@ -1,7 +1,7 @@
 import "server-only";
 
 import { createClient } from "@/lib/supabase/server";
-import { resolveTopics } from "@/lib/topics";
+import { presentTopics, resolveTopics } from "@/lib/topics";
 import type { Resource, ResourceWithTopics, Topic } from "@/lib/types";
 
 export async function listTopics(): Promise<Topic[]> {
@@ -14,7 +14,8 @@ export async function listTopics(): Promise<Topic[]> {
     .order("sort", { ascending: true })
     .order("name", { ascending: true });
 
-  return (data ?? []) as unknown as Topic[];
+  // Libelles, definitions et ordre des 13 thematiques communes (V3).
+  return presentTopics((data ?? []) as unknown as Topic[]);
 }
 
 /** Index id -> Topic, pour resoudre les tableaux `topic_ids`. */

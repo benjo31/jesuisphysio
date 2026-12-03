@@ -31,7 +31,7 @@ export async function SiteHeader() {
         <div className="ml-auto flex items-center gap-2">
           <Link
             href="/contribuer"
-            className="hidden rounded-full bg-[var(--accent)] px-4 py-2 text-sm font-semibold text-[var(--accent-foreground)] transition-transform hover:brightness-110 active:scale-[0.97] sm:inline-flex"
+            className="inline-flex rounded-full bg-[var(--accent)] px-3 py-1.5 text-xs font-semibold text-[var(--accent-foreground)] transition-transform hover:brightness-110 active:scale-[0.97] sm:px-4 sm:py-2 sm:text-sm"
           >
             Contribuer
           </Link>
