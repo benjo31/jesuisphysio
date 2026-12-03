@@ -1,0 +1,280 @@
+@import "@heroui/styles";
+
+/* HeroUI v3 ships component classes from JS, so Tailwind must scan it. */
+@source "../../node_modules/@heroui/react/dist";
+
+/* ==========================================================================
+   #jesuisphysio - design tokens
+   Accent verrouille : fuchsia, une seule teinte d'accent sur tout le site.
+   Formes : boutons = pill, cartes = 20px, champs = 12px, images = 16px.
+   ========================================================================== */
+
+@layer base {
+  :root,
+  .light,
+  [data-theme="light"] {
+    --background: #ffffff;
+    --foreground: #0b0b0f;
+
+    --surface: #ffffff;
+    --surface-secondary: #f7f7f8;
+    --surface-tertiary: #efeff1;
+
+    --overlay: #ffffff;
+    --muted: #64646f;
+
+    --default: #f1f1f3;
+    --default-foreground: #0b0b0f;
+
+    /* Fuchsia #jesuisphysio : 5.9:1 sur blanc, 5.9:1 pour du blanc dessus */
+    --accent: #c2007a;
+    --accent-foreground: #ffffff;
+
+    --border: #e4e4e7;
+    --separator: #ebebee;
+    --link: var(--accent);
+
+    --success: #0f766e;
+    --success-foreground: #ffffff;
+    --danger: #b3261e;
+    --danger-foreground: #ffffff;
+    --warning: #9a5b00;
+    --warning-foreground: #ffffff;
+
+    /* Positions de debat */
+    --oui: #0f766e;
+    --non: #b3261e;
+
+    --field-background: #ffffff;
+    --field-border: #d5d5db;
+    --field-border-width: 1px;
+
+    --radius: 0.75rem;
+    --field-radius: 0.75rem;
+    --card-radius: 20px;
+    --image-radius: 16px;
+
+    --surface-shadow:
+      0 1px 2px 0 rgb(11 11 15 / 0.05), 0 0 0 1px rgb(11 11 15 / 0.05);
+  }
+
+  .dark,
+  [data-theme="dark"] {
+    --background: #0b0b0f;
+    --foreground: #f4f4f5;
+
+    --surface: #141419;
+    --surface-secondary: #1b1b21;
+    --surface-tertiary: #23232a;
+
+    --overlay: #16161c;
+    --muted: #a3a3ae;
+
+    --default: #23232a;
+    --default-foreground: #f4f4f5;
+
+    /* Variante claire du meme fuchsia : 5.6:1 sur le fond sombre */
+    --accent: #ff4dae;
+    --accent-foreground: #0b0b0f;
+
+    --border: #2a2a32;
+    --separator: #23232a;
+    --link: var(--accent);
+
+    --success: #2dd4bf;
+    --success-foreground: #0b0b0f;
+    --danger: #f87171;
+    --danger-foreground: #0b0b0f;
+    --warning: #fbbf24;
+    --warning-foreground: #0b0b0f;
+
+    --oui: #2dd4bf;
+    --non: #f87171;
+
+    --field-background: #141419;
+    --field-border: #33333d;
+
+    --surface-shadow: 0 0 0 1px rgb(255 255 255 / 0.04);
+  }
+}
+
+@theme inline {
+  --font-sans: var(--font-geist-sans), ui-sans-serif, system-ui, sans-serif;
+  --font-display: var(--font-bricolage), var(--font-geist-sans), sans-serif;
+  --font-mono: var(--font-geist-mono), ui-monospace, monospace;
+
+  --color-oui: var(--oui);
+  --color-non: var(--non);
+
+  --radius-card: var(--card-radius);
+  --radius-image: var(--image-radius);
+}
+
+/* Verrou de formes : boutons et cartes HeroUI utilisent tous rounded-3xl. */
+@theme {
+  --radius-3xl: 20px;
+}
+
+@layer base {
+  html {
+    scroll-behavior: smooth;
+    /* compense le header sticky quand on saute a une ancre */
+    scroll-padding-top: 6rem;
+  }
+
+  body {
+    background: var(--background);
+    color: var(--foreground);
+    font-family: var(--font-sans);
+    -webkit-font-smoothing: antialiased;
+    text-rendering: optimizeLegibility;
+  }
+
+  ::selection {
+    background: var(--accent);
+    color: var(--accent-foreground);
+  }
+}
+
+@layer components {
+  /* Titres editoriaux : grotesque serre, jamais sous leading 1.04 */
+  .display {
+    font-family: var(--font-display);
+    font-weight: 800;
+    letter-spacing: -0.035em;
+    line-height: 1.04;
+  }
+
+  .display-md {
+    font-family: var(--font-display);
+    font-weight: 700;
+    letter-spacing: -0.025em;
+    line-height: 1.12;
+  }
+
+  /* Chiffres et metadonnees */
+  .data {
+    font-family: var(--font-mono);
+    font-variant-numeric: tabular-nums;
+    font-feature-settings: "tnum";
+  }
+
+  .kicker {
+    font-family: var(--font-mono);
+    font-size: 0.6875rem;
+    letter-spacing: 0.16em;
+    text-transform: uppercase;
+    color: var(--muted);
+  }
+
+  /* Surlignage fuchsia sous un mot du titre */
+  .marker {
+    background-image: linear-gradient(
+      to top,
+      color-mix(in oklab, var(--accent) 28%, transparent) 0.4em,
+      transparent 0.4em
+    );
+    padding-inline: 0.06em;
+  }
+
+  .prose-article {
+    font-size: 1.0625rem;
+    line-height: 1.75;
+    max-width: 68ch;
+  }
+  .prose-article > * + * {
+    margin-top: 1.15em;
+  }
+  .prose-article h2 {
+    font-family: var(--font-display);
+    font-weight: 700;
+    font-size: 1.6rem;
+    letter-spacing: -0.02em;
+    line-height: 1.2;
+    margin-top: 2.2em;
+  }
+  .prose-article h3 {
+    font-family: var(--font-display);
+    font-weight: 700;
+    font-size: 1.25rem;
+    letter-spacing: -0.015em;
+    margin-top: 1.8em;
+  }
+  .prose-article h4 {
+    font-family: var(--font-display);
+    font-weight: 700;
+    font-size: 1.05rem;
+    margin-top: 1.6em;
+  }
+  .prose-article figcaption {
+    margin-top: 0.6rem;
+    font-family: var(--font-mono);
+    font-size: 0.75rem;
+    letter-spacing: 0.02em;
+    color: var(--muted);
+  }
+  .prose-article hr {
+    border: 0;
+    border-top: 1px solid var(--border);
+    margin-top: 2.4em;
+  }
+  .prose-article a {
+    color: var(--accent);
+    text-decoration: underline;
+    text-underline-offset: 3px;
+    text-decoration-thickness: 1px;
+  }
+  .prose-article ul,
+  .prose-article ol {
+    padding-left: 1.25rem;
+  }
+  .prose-article ul {
+    list-style: disc;
+  }
+  .prose-article ol {
+    list-style: decimal;
+  }
+  .prose-article li + li {
+    margin-top: 0.45em;
+  }
+  .prose-article blockquote {
+    border-left: 3px solid var(--accent);
+    padding-left: 1rem;
+    font-family: var(--font-display);
+    font-weight: 600;
+    font-size: 1.15rem;
+    line-height: 1.45;
+    letter-spacing: -0.015em;
+  }
+  .prose-article img {
+    border-radius: var(--image-radius);
+    width: 100%;
+  }
+  .prose-article code {
+    font-family: var(--font-mono);
+    font-size: 0.9em;
+    background: var(--surface-secondary);
+    padding: 0.15em 0.35em;
+    border-radius: 6px;
+  }
+
+  .no-scrollbar {
+    scrollbar-width: none;
+  }
+  .no-scrollbar::-webkit-scrollbar {
+    display: none;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+  }
+}
