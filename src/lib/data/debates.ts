@@ -2,6 +2,8 @@ import "server-only";
 
 import { cookies } from "next/headers";
 import { createClient } from "@/lib/supabase/server";
+import { topicsById } from "@/lib/data/resources";
+import { resolveTopics } from "@/lib/topics";
 import type { DebateSpace, VoteChoice } from "@/lib/constants";
 import type {
   CommentWithAuthor,
@@ -35,7 +37,13 @@ export async function listDebates(options?: {
   if (options?.space) query = query.eq("space", options.space);
 
   const { data } = await query;
-  return (data ?? []) as unknown as DebateWithStats[];
+  const rows = (data ?? []) as unknown as DebateWithStats[];
+  if (rows.length === 0) return rows;
+  const byId = await topicsById();
+  return rows.map((d) => ({
+    ...d,
+    topics: resolveTopics(d.topic_ids ?? [], byId),
+  }));
 }
 
 export async function getDebate(

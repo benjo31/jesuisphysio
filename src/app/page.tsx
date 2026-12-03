@@ -41,8 +41,9 @@ export default async function HomePage() {
                 <span className="marker">sur votre dos.</span>
               </h1>
               <p className="mt-6 max-w-xl text-lg leading-relaxed text-[var(--muted)]">
-                La tarification de la physiothérapie change en 2027. Ici, la
-                branche romande s&apos;informe, débat et documente.
+                #jesuisphysio est un collectif indépendant de physiothérapeutes
+                romands. Une parole libre, issue du terrain : ici, la profession
+                s&apos;informe, documente et débat.
               </p>
               <div className="mt-8 flex flex-wrap items-center gap-3">
                 <Link
@@ -124,8 +125,8 @@ export default async function HomePage() {
               Ce que porte <span className="marker">#jesuisphysio</span>
             </h2>
             <p className="mt-4 text-[var(--muted)] leading-relaxed">
-              Derrière la mobilisation, une position claire. Trois constats qui
-              résument ce que la branche romande défend face à la réforme.
+              Derrière la mobilisation, une position claire. Trois constats issus
+              du terrain, au cœur de ce que le collectif défend.
             </p>
           </div>
 

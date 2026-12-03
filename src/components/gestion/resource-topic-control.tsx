@@ -7,13 +7,18 @@ import {
   setResourceTopics,
 } from "@/lib/actions/moderation";
 import { CONTENT_TYPES, type ContentType } from "@/lib/constants";
-import { groupTopics } from "@/lib/topics";
+import { groupTopics, topicNumber } from "@/lib/topics";
 import type { Topic } from "@/lib/types";
 
+const MAX_TOPICS = 2;
+
 /**
- * Controles d'etiquetage pour le staff, dans la file de moderation :
- * multi-selection d'etiquettes groupees + type de contenu. Chaque changement
- * est enregistre a la volee.
+ * Controles de classement pour le staff, dans la file de moderation :
+ * thematique principale + une secondaire facultative (architecture V3),
+ * choisies parmi les 13 thematiques communes, et type de contenu. Chaque
+ * changement est enregistre a la volee ; l'ordre fait foi (1re = principale).
+ * Les anciennes etiquettes libres deja posees restent visibles pour pouvoir
+ * les retirer.
  */
 export function ResourceTopicControl({
   id,
@@ -27,60 +32,76 @@ export function ResourceTopicControl({
   topics: Topic[];
 }) {
   const groups = groupTopics(topics);
-  const topicsFormRef = useRef<HTMLFormElement>(null);
-  const [selected, setSelected] = useState<Set<string>>(
-    () => new Set(currentTopicIds),
+  const common = groups.find((g) => g.group === "communes")?.items ?? [];
+  const legacy = (groups.find((g) => g.group === "autres")?.items ?? []).filter(
+    (t) => currentTopicIds.includes(t.id),
   );
+  const topicsFormRef = useRef<HTMLFormElement>(null);
+  const [selected, setSelected] = useState<string[]>(() => currentTopicIds);
 
   function toggle(topicId: string) {
     setSelected((prev) => {
-      const next = new Set(prev);
-      if (next.has(topicId)) next.delete(topicId);
-      else next.add(topicId);
-      return next;
+      if (prev.includes(topicId)) return prev.filter((x) => x !== topicId);
+      if (prev.length >= MAX_TOPICS) return prev;
+      return [...prev, topicId];
     });
     // Attend le prochain rendu pour que les inputs caches soient a jour.
     requestAnimationFrame(() => topicsFormRef.current?.requestSubmit());
   }
 
+  const full = selected.length >= MAX_TOPICS;
+
   return (
     <div className="mt-4 border-t border-[var(--border)] pt-4">
       <form ref={topicsFormRef} action={setResourceTopics}>
         <input type="hidden" name="id" value={id} />
-        {[...selected].map((tid) => (
+        {selected.map((tid) => (
           <input key={tid} type="hidden" name="topicIds" value={tid} />
         ))}
         <p className="flex items-center gap-1.5 text-xs font-medium text-[var(--muted)]">
           <TagIcon size={14} weight="bold" />
           Thématiques
+          <span className="font-normal">
+            : 1 principale + 1 secondaire facultative
+          </span>
         </p>
-        <div className="mt-2 space-y-2">
-          {groups.map((group) => (
-            <div key={group.group} className="flex flex-wrap items-center gap-1.5">
-              <span className="text-[10px] font-semibold uppercase tracking-wide text-[var(--muted)]">
-                {group.label}
-              </span>
-              {group.items.map((topic) => {
-                const active = selected.has(topic.id);
-                return (
-                  <button
-                    key={topic.id}
-                    type="button"
-                    onClick={() => toggle(topic.id)}
-                    aria-pressed={active}
-                    className={`rounded-full border px-2.5 py-1 text-[11px] font-medium transition-colors ${
-                      active
-                        ? "border-[var(--accent)] bg-[var(--accent)] text-[var(--accent-foreground)]"
-                        : "border-[var(--field-border)] text-[var(--foreground)] hover:border-[var(--accent)]"
-                    }`}
-                  >
-                    {topic.name}
-                  </button>
-                );
-              })}
-            </div>
-          ))}
+        <div className="mt-2 flex flex-wrap items-center gap-1.5">
+          {[...common, ...legacy].map((topic) => {
+            const rank = selected.indexOf(topic.id);
+            const active = rank !== -1;
+            const n = topicNumber(topic);
+            return (
+              <button
+                key={topic.id}
+                type="button"
+                onClick={() => toggle(topic.id)}
+                aria-pressed={active}
+                disabled={!active && full}
+                title={topic.blurb ?? undefined}
+                className={`inline-flex items-center gap-1 rounded-full border px-2.5 py-1 text-[11px] font-medium transition-colors disabled:cursor-not-allowed disabled:opacity-40 ${
+                  active
+                    ? "border-[var(--accent)] bg-[var(--accent)] text-[var(--accent-foreground)]"
+                    : n
+                      ? "border-[var(--field-border)] text-[var(--foreground)] hover:border-[var(--accent)]"
+                      : "border-dashed border-[var(--field-border)] text-[var(--muted)]"
+                }`}
+              >
+                {n ? <span className="data opacity-60">{n}</span> : null}
+                {topic.name}
+                {active ? (
+                  <span className="text-[9px] font-semibold uppercase tracking-wide opacity-80">
+                    {rank === 0 ? "principale" : "secondaire"}
+                  </span>
+                ) : null}
+              </button>
+            );
+          })}
         </div>
+        {selected.length > MAX_TOPICS ? (
+          <p className="mt-2 text-[11px] text-[var(--warning)]">
+            Plus de deux étiquettes : retirez-en pour respecter la règle.
+          </p>
+        ) : null}
       </form>
 
       <form action={setResourceContentType} className="mt-3 flex items-center gap-2">

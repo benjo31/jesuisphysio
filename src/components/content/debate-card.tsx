@@ -1,7 +1,7 @@
 import Link from "next/link";
 import { ChatsCircleIcon, UsersThreeIcon } from "@phosphor-icons/react/dist/ssr";
 import { formatNumber, percent } from "@/lib/format";
-import { SpaceBadge } from "@/components/ui/badges";
+import { SpaceBadge, ThemeChips } from "@/components/ui/badges";
 import type { DebateWithStats } from "@/lib/types";
 
 export function VoteBar({
@@ -53,7 +53,10 @@ export function VoteBar({
 export function DebateCard({ debate }: { debate: DebateWithStats }) {
   return (
     <article className="group relative flex h-full flex-col rounded-card border border-[var(--border)] p-5 transition-colors hover:border-[var(--accent)]">
-      <SpaceBadge space={debate.space} className="self-start" />
+      <div className="flex flex-wrap items-center gap-1.5">
+        <SpaceBadge space={debate.space} />
+        <ThemeChips topics={debate.topics ?? []} max={1} />
+      </div>
 
       <h3 className="display-md mt-4 text-xl">
         <Link

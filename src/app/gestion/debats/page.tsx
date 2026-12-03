@@ -7,7 +7,7 @@ import {
   StatusFilter,
   parseStatus,
 } from "@/components/gestion/review-shell";
-import { SPACES } from "@/lib/constants";
+import { DOMAINS } from "@/lib/constants";
 import { byline } from "@/lib/format";
 import { listDebatesToReview } from "@/lib/data/moderation";
 
@@ -34,14 +34,20 @@ export default async function GestionDebatesPage({
           />
         </div>
       ) : (
-        SPACES.map((space) => {
-          const rows = debates.filter((d) => d.space === space.value);
+        DOMAINS.map((domain) => {
+          const rows = debates.filter((d) => domain.spaces.includes(d.space));
           if (rows.length === 0) return null;
 
           return (
-            <section key={space.value} className="mt-10">
+            <section key={domain.value} className="mt-10">
               <h2 className="display-md border-b border-[var(--border)] pb-3 text-lg">
-                {space.label}
+                <span className="data mr-2 text-sm text-[var(--accent)]">
+                  {String(domain.number).padStart(2, "0")}
+                </span>
+                {domain.label}
+                <span className="data ml-2 text-sm text-[var(--muted)]">
+                  {rows.length}
+                </span>
               </h2>
               <ReviewList>
                 {rows.map((debate) => (

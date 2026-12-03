@@ -105,7 +105,11 @@ export type DebateStats = {
   comment_count: number;
 };
 
-export type DebateWithStats = Debate & DebateStats;
+export type DebateWithStats = Debate &
+  DebateStats & {
+    /** Thematiques resolues (listes publiques), pour l'affichage des cartes. */
+    topics?: Topic[];
+  };
 
 export type Comment = Authored &
   Moderated & {

@@ -1,8 +1,8 @@
 export const SITE = {
   name: "#jesuisphysio",
-  tagline: "Faire des économies, certes. Mais pas sur votre dos.",
+  tagline: "Une parole libre, issue du terrain",
   description:
-    "La plateforme collaborative des physiothérapeutes romands pour comprendre la réforme tarifaire de 2027, partager des ressources et débattre.",
+    "#jesuisphysio, collectif indépendant de physiothérapeutes romands : suivre l'actualité de la profession, documenter et débattre pour faire entendre la voix du terrain.",
   locale: "fr_CH",
 } as const;
 

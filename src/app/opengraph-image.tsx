@@ -6,5 +6,5 @@ export const contentType = OG_CONTENT_TYPE;
 export const alt = SITE.name;
 
 export default function Image() {
-  return renderOgImage({ kicker: "Association", title: SITE.tagline });
+  return renderOgImage({ kicker: "Collectif indépendant", title: SITE.tagline });
 }

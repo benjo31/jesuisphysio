@@ -117,8 +117,8 @@ export function ArticleForm({
         error={state.fieldErrors?.body}
         hint={
           remaining > 0
-            ? `Encore ${remaining} caractères avant de pouvoir publier.`
-            : "Mise en forme : ## pour un titre, **gras**, *italique*, - pour une liste, > pour une citation, [texte](lien), ![légende](image)."
+            ? `${body.trim().length} / ${MIN_BODY} caractères : encore ${remaining} avant de pouvoir publier.`
+            : `${body.trim().length} caractères ✓ (minimum ${MIN_BODY}). Mise en forme : ## pour un titre, **gras**, *italique*, - pour une liste, > pour une citation, [texte](lien), ![légende](image).`
         }
         className="mt-6"
       >

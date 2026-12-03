@@ -23,21 +23,21 @@ const OPTIONS = [
     href: "/contribuer/actualite",
     icon: NewspaperIcon,
     title: "Écrire une actualité",
-    lead: "Un témoignage, une analyse, un compte rendu de séance. Texte libre, avec images et liens.",
+    lead: "Une information récente et datée : un fait, un témoignage, une analyse. 200 caractères minimum, classée par thématique et par type.",
     meta: "10 à 20 minutes",
   },
   {
     href: "/contribuer/debat",
     icon: ChatsCircleIcon,
     title: "Lancer un débat",
-    lead: "Une question à laquelle on répond par oui ou par non, dans l'un des trois espaces.",
+    lead: "Une question précise, dans l'un des trois domaines : exercer la physiothérapie, soigner et être soigné, faire évoluer le système de santé.",
     meta: "2 minutes",
   },
   {
     href: "/contribuer/ressource",
     icon: FolderOpenIcon,
     title: "Déposer une ressource",
-    lead: "Un PDF, une vidéo, une image ou un lien utile, classé par thématique.",
+    lead: "Un document, une étude, un outil ou un lien utile au-delà de sa date de publication, classé parmi les 13 thématiques communes.",
     meta: "1 minute",
   },
 ];
@@ -84,6 +84,21 @@ export default async function ContribuerPage() {
         ))}
       </div>
 
+      <div className="mt-10 grid gap-6 border-b border-[var(--border)] pb-10 sm:grid-cols-3">
+        <Rule
+          title="Une thématique principale"
+          text="Choisissez-la parmi les 13 thématiques communes, puis au besoin une seule thématique secondaire."
+        />
+        <Rule
+          title="Un type de contenu"
+          text="Étude et données, revue de presse, analyse, position ou communication, ressource pratique."
+        />
+        <Rule
+          title="Une bonne question"
+          text="Elle fait réagir et donne envie d'expliquer pourquoi. Elle révèle les positions, leurs conditions et leurs nuances."
+        />
+      </div>
+
       <div className="mt-10 flex flex-col gap-4 rounded-card bg-[var(--surface-secondary)] p-6 sm:flex-row sm:items-center sm:gap-6">
         <ShieldCheckIcon
           size={22}
@@ -112,5 +127,14 @@ export default async function ContribuerPage() {
         </p>
       </div>
     </Container>
+  );
+}
+
+function Rule({ title, text }: { title: string; text: string }) {
+  return (
+    <div className="border-t border-[var(--foreground)] pt-4">
+      <p className="display-md text-base">{title}</p>
+      <p className="mt-2 text-sm leading-relaxed text-[var(--muted)]">{text}</p>
+    </div>
   );
 }

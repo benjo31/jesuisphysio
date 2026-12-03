@@ -67,6 +67,14 @@ const CHANGES = [
   "Nous défendons une physiothérapie capable d'évoluer, de faire valoir son utilité et de préserver la liberté nécessaire pour répondre aux besoins réels des patients.",
 ];
 
+const CYCLE = [
+  "Une actualité fait émerger un sujet.",
+  "Des ressources le documentent.",
+  "Une question devient un débat.",
+  "Les contributions produisent des arguments.",
+  "Une synthèse devient une ressource.",
+];
+
 export default function JspPage() {
   return (
     <>
@@ -294,6 +302,32 @@ export default function JspPage() {
               title="Débats"
               text="Poser une question et confronter les points de vue, arguments à l'appui."
             />
+          </div>
+
+          <div className="mt-14">
+            <h3 className="display-md text-xl">Le cycle éditorial</h3>
+            <p className="mt-2 max-w-xl text-sm leading-relaxed text-[var(--muted)]">
+              Les trois rubriques se répondent : un sujet passe de
+              l&apos;information au débat, puis devient une ressource durable.
+            </p>
+            <ol className="mt-8 grid gap-6 border-t border-[var(--foreground)] pt-8 sm:grid-cols-5 sm:gap-4">
+              {CYCLE.map((step, i) => (
+                <li key={step} className="relative sm:pr-6">
+                  <p className="data text-sm text-[var(--accent)]">
+                    {String(i + 1).padStart(2, "0")}
+                  </p>
+                  <p className="mt-2 text-[15px] leading-snug">{step}</p>
+                  {i < CYCLE.length - 1 ? (
+                    <ArrowRightIcon
+                      size={16}
+                      weight="bold"
+                      aria-hidden
+                      className="absolute right-0 top-0.5 hidden text-[var(--muted)] sm:block"
+                    />
+                  ) : null}
+                </li>
+              ))}
+            </ol>
           </div>
         </Container>
       </section>
