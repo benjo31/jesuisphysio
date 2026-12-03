@@ -15,7 +15,7 @@ import { listArticles } from "@/lib/data/articles";
 import { listDebates } from "@/lib/data/debates";
 import { listRecentResources } from "@/lib/data/resources";
 import { getPublicStats } from "@/lib/data/stats";
-import { SOURCES, SPACES } from "@/lib/constants";
+import { DOMAINS, SOURCES } from "@/lib/constants";
 import { formatNumber } from "@/lib/format";
 import { IMAGES, unsplash } from "@/lib/images";
 
@@ -193,28 +193,28 @@ export default async function HomePage() {
         </div>
       </section>
 
-      {/* Les trois espaces : bento asymetrique 1 + 2 */}
+      {/* Les trois domaines : bento asymetrique 1 + 2 */}
       <section className="border-b border-[var(--border)]">
         <Container size="wide" className="py-16 sm:py-20">
           <div className="max-w-2xl">
             <h2 className="display text-3xl sm:text-4xl">
-              Quatre espaces, une question à la fois
+              Trois domaines, une question à la fois
             </h2>
             <p className="mt-4 text-[var(--muted)]">
-              Chaque débat pose une question fermée. Vous répondez oui ou non,
-              puis vous argumentez. Sans compte si vous préférez.
+              Chaque débat pose une question précise. Vous prenez position, puis
+              vous argumentez. Sans compte si vous préférez.
             </p>
           </div>
 
-          <div className="mt-10 grid gap-4 md:grid-cols-2 md:grid-rows-3">
-            {SPACES.map((space, i) => (
+          <div className="mt-10 grid gap-4 md:grid-cols-2 md:grid-rows-2">
+            {DOMAINS.map((domain, i) => (
               <Reveal
-                key={space.value}
+                key={domain.value}
                 delay={i * 0.07}
-                className={i === 0 ? "md:row-span-3" : "md:row-span-1"}
+                className={i === 0 ? "md:row-span-2" : "md:row-span-1"}
               >
                 <Link
-                  href={`/debats/${space.value}`}
+                  href={`/debats?domaine=${domain.value}#liste`}
                   className={`group relative flex h-full flex-col justify-between overflow-hidden rounded-card border border-[var(--border)] p-6 transition-colors hover:border-[var(--accent)] ${
                     i === 0 ? "min-h-[19rem] sm:p-8" : "min-h-[9rem]"
                   }`}
@@ -228,20 +228,17 @@ export default async function HomePage() {
                       className="absolute inset-0 -z-10 object-cover opacity-[0.13] grayscale"
                     />
                   ) : null}
-                  <span className="kicker">{space.label}</span>
+                  <span className="kicker">
+                    {String(domain.number).padStart(2, "0")} · {domain.label}
+                  </span>
                   <div>
                     <p
                       className={`display-md mt-8 transition-colors group-hover:text-[var(--accent)] ${
                         i === 0 ? "text-3xl sm:text-[2.5rem]" : "text-xl"
                       }`}
                     >
-                      {space.question}
+                      {domain.question}
                     </p>
-                    {i === 0 ? (
-                      <p className="mt-4 max-w-md text-sm leading-relaxed text-[var(--muted)]">
-                        {space.description}
-                      </p>
-                    ) : null}
                   </div>
                 </Link>
               </Reveal>

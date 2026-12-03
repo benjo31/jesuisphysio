@@ -1,4 +1,5 @@
 import Image from "next/image";
+import Link from "next/link";
 import {
   ArrowUpRightIcon,
   FileArrowDownIcon,
@@ -88,15 +89,13 @@ export function ResourceCard({ resource }: { resource: ResourceWithTopics }) {
         ) : null}
 
         <h3 className="display-md text-base leading-snug">
-          <a
-            href={resource.url}
-            target="_blank"
-            rel="noreferrer noopener"
+          <Link
+            href={`/ressources/${resource.id}`}
             className="transition-colors group-hover:text-[var(--accent)]"
           >
             <span className="absolute inset-0" aria-hidden />
             {resource.title}
-          </a>
+          </Link>
         </h3>
 
         {resource.description ? (

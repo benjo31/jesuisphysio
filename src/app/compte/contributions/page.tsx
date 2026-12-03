@@ -12,7 +12,7 @@ import { Container } from "@/components/ui/container";
 import { EmptyState } from "@/components/ui/empty-state";
 import { ArticleRowActions } from "@/components/content/article-row-actions";
 import { requireSession } from "@/lib/auth";
-import { RESOURCE_KIND_LABEL, SPACE_LABEL } from "@/lib/constants";
+import { RESOURCE_KIND_LABEL, domainOfSpace } from "@/lib/constants";
 import { listMyArticles } from "@/lib/data/articles";
 import { listMyDebates } from "@/lib/data/debates";
 import { listMyResources } from "@/lib/data/resources";
@@ -61,7 +61,7 @@ export default async function ContributionsPage() {
       rows: debates.map((d) => ({
         key: `d-${d.id}`,
         title: d.question,
-        meta: SPACE_LABEL[d.space],
+        meta: domainOfSpace(d.space).short,
         date: d.published_at ?? d.created_at,
         status: d.status,
         href:

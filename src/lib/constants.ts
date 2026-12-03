@@ -126,6 +126,71 @@ export function getSpace(value: string) {
 }
 
 /* -------------------------------------------------------------------------- */
+/* Domaines de debat (architecture V3)                                         */
+/* -------------------------------------------------------------------------- */
+
+/*
+ * Les trois domaines definissent l'angle d'un debat. En attendant la
+ * migration de la base, chaque domaine regroupe un ou plusieurs des quatre
+ * espaces stockes (colonne `space`) ; `defaultSpace` sert a l'enregistrement
+ * d'un nouveau debat.
+ */
+export type DebateDomain = "exercer" | "soigner" | "systeme";
+
+export const DOMAINS: {
+  value: DebateDomain;
+  number: number;
+  label: string;
+  short: string;
+  question: string;
+  spaces: DebateSpace[];
+  defaultSpace: DebateSpace;
+}[] = [
+  {
+    value: "exercer",
+    number: 1,
+    label: "Exercer la physiothérapie",
+    short: "Exercer",
+    question:
+      "Dans quelles conditions voulons-nous exercer et faire évoluer la physiothérapie ?",
+    spaces: ["profession", "association"],
+    defaultSpace: "profession",
+  },
+  {
+    value: "soigner",
+    number: 2,
+    label: "Soigner et être soigné",
+    short: "Soigner",
+    question: "Quels soins voulons-nous pouvoir proposer et recevoir ?",
+    spaces: ["patient"],
+    defaultSpace: "patient",
+  },
+  {
+    value: "systeme",
+    number: 3,
+    label: "Faire évoluer le système de santé",
+    short: "Système de santé",
+    question:
+      "Quelle place la physiothérapie doit-elle prendre dans le système de santé ?",
+    spaces: ["sante"],
+    defaultSpace: "sante",
+  },
+];
+
+export function getDomain(value: string | undefined) {
+  return DOMAINS.find((d) => d.value === value);
+}
+
+export function domainOfSpace(space: DebateSpace) {
+  return DOMAINS.find((d) => d.spaces.includes(space)) ?? DOMAINS[0];
+}
+
+/** Un debat est ferme une fois sa date de fermeture passee. */
+export function isDebateClosed(closesAt: string | null | undefined): boolean {
+  return Boolean(closesAt && new Date(closesAt).getTime() < Date.now());
+}
+
+/* -------------------------------------------------------------------------- */
 /* Etiquettes : groupes de themes                                              */
 /* -------------------------------------------------------------------------- */
 

@@ -4,7 +4,7 @@ import { useActionState, useState } from "react";
 import { LightbulbIcon, PaperPlaneTiltIcon } from "@phosphor-icons/react/dist/ssr";
 import { createDebate } from "@/lib/actions/contributions";
 import { EMPTY_STATE } from "@/lib/actions/form-state";
-import { SPACES, type DebateSpace } from "@/lib/constants";
+import { DOMAINS, domainOfSpace, type DebateSpace } from "@/lib/constants";
 import type { Topic } from "@/lib/types";
 import { Field, FormFooter, GuestIdentity, fieldClass } from "./primitives";
 import { TopicPicker } from "./topic-picker";
@@ -22,6 +22,7 @@ export function DebateForm({
 }) {
   const [state, formAction] = useActionState(createDebate, EMPTY_STATE);
   const [space, setSpace] = useState<DebateSpace>(defaultSpace);
+  const activeDomain = domainOfSpace(space).value;
 
   return (
     <form action={formAction} className="mt-10">
@@ -29,17 +30,17 @@ export function DebateForm({
 
       <fieldset>
         <legend className="mb-2 block text-sm font-medium">
-          Dans quel espace ?
+          Dans quel domaine ?
         </legend>
-        <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
-          {SPACES.map((option) => (
+        <div className="grid gap-3 sm:grid-cols-3">
+          {DOMAINS.map((option) => (
             <button
               key={option.value}
               type="button"
-              onClick={() => setSpace(option.value)}
-              aria-pressed={space === option.value}
+              onClick={() => setSpace(option.defaultSpace)}
+              aria-pressed={activeDomain === option.value}
               className={`rounded-card border p-4 text-left transition-colors ${
-                space === option.value
+                activeDomain === option.value
                   ? "border-[var(--accent)] bg-[var(--surface-secondary)]"
                   : "border-[var(--border)] hover:border-[var(--foreground)]"
               }`}

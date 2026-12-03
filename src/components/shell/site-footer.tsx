@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { SITE, SOURCES, SPACES } from "@/lib/constants";
+import { DOMAINS, SITE, SOURCES } from "@/lib/constants";
 import { Wordmark } from "./wordmark";
 
 export function SiteFooter() {
@@ -27,10 +27,13 @@ export function SiteFooter() {
             <FooterLink href="/jsp">JSP</FooterLink>
           </FooterCol>
 
-          <FooterCol title="Espaces de débat">
-            {SPACES.map((space) => (
-              <FooterLink key={space.value} href={`/debats/${space.value}`}>
-                {space.label}
+          <FooterCol title="Domaines de débat">
+            {DOMAINS.map((domain) => (
+              <FooterLink
+                key={domain.value}
+                href={`/debats?domaine=${domain.value}#liste`}
+              >
+                {domain.label}
               </FooterLink>
             ))}
           </FooterCol>

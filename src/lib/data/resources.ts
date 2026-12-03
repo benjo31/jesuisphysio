@@ -55,6 +55,28 @@ export async function listResources(options?: {
   return withTopics(rows, await topicsById());
 }
 
+const UUID =
+  /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
+
+/** Ressource publiee, par identifiant (page detail). */
+export async function getResource(
+  id: string,
+): Promise<ResourceWithTopics | null> {
+  if (!UUID.test(id)) return null;
+  const supabase = await createClient();
+  if (!supabase) return null;
+
+  const { data } = await supabase
+    .from("resources")
+    .select("*")
+    .eq("id", id)
+    .eq("status", "approved")
+    .maybeSingle();
+
+  if (!data) return null;
+  return withTopics([data as unknown as Resource], await topicsById())[0];
+}
+
 export async function listRecentResources(
   limit = 4,
 ): Promise<ResourceWithTopics[]> {

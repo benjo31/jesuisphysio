@@ -12,6 +12,7 @@ import {
 } from "@/components/ui/badges";
 import { Container } from "@/components/ui/container";
 import { ShareRow } from "@/components/ui/share-row";
+import { RelatedColumn } from "@/components/content/related-column";
 import { getArticle, listArticles } from "@/lib/data/articles";
 import { listDebates } from "@/lib/data/debates";
 import { listResources } from "@/lib/data/resources";
@@ -186,8 +187,7 @@ export default async function ArticlePage({ params }: Props) {
                   key: r.id,
                   meta: r.topics[0]?.name ?? formatDate(r.published_at ?? r.created_at),
                   label: r.title,
-                  href: r.url,
-                  external: true,
+                  href: `/ressources/${r.id}`,
                 }))}
               />
             ) : null}
@@ -208,51 +208,5 @@ export default async function ArticlePage({ params }: Props) {
 
       <ArticleViewPing slug={article.slug} />
     </article>
-  );
-}
-
-function RelatedColumn({
-  title,
-  items,
-}: {
-  title: string;
-  items: {
-    key: string;
-    meta: string;
-    label: string;
-    href: string;
-    external?: boolean;
-  }[];
-}) {
-  return (
-    <section>
-      <h3 className="kicker border-b border-[var(--border)] pb-2">{title}</h3>
-      <ul className="mt-4 space-y-5">
-        {items.map((item) => (
-          <li key={item.key}>
-            <p className="kicker">{item.meta}</p>
-            <p className="display-md mt-1.5 text-base leading-snug">
-              {item.external ? (
-                <a
-                  href={item.href}
-                  target="_blank"
-                  rel="noreferrer noopener"
-                  className="transition-colors hover:text-[var(--accent)]"
-                >
-                  {item.label}
-                </a>
-              ) : (
-                <Link
-                  href={item.href}
-                  className="transition-colors hover:text-[var(--accent)]"
-                >
-                  {item.label}
-                </Link>
-              )}
-            </p>
-          </li>
-        ))}
-      </ul>
-    </section>
   );
 }

@@ -1,8 +1,8 @@
 import {
   CONTENT_TYPE_LABEL,
   RESOURCE_KIND_LABEL,
-  SPACE_LABEL,
   STATUS_LABEL,
+  domainOfSpace,
   type ContentStatus,
   type ContentType,
   type DebateSpace,
@@ -24,7 +24,7 @@ export function SpaceBadge({
     <span
       className={`${base} border border-[var(--border)] text-[var(--foreground)] ${className}`}
     >
-      {SPACE_LABEL[space]}
+      {domainOfSpace(space).short}
     </span>
   );
 }

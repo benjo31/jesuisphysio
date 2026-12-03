@@ -9,7 +9,7 @@ import { byline } from "@/lib/format";
 export const metadata: Metadata = {
   title: "Lancer un débat",
   description:
-    "Poser une question à la profession dans l'un des quatre espaces : Association, Profession, Patient, Santé.",
+    "Poser une question à la profession dans l'un des trois domaines : exercer la physiothérapie, soigner et être soigné, faire évoluer le système de santé.",
 };
 
 type Props = {

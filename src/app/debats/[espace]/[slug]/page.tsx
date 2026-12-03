@@ -5,12 +5,22 @@ import { ArrowLeftIcon } from "@phosphor-icons/react/dist/ssr";
 import { ArgumentForm } from "@/components/debate/argument-form";
 import { ArgumentList } from "@/components/debate/argument-list";
 import { ResourcesAside } from "@/components/debate/resources-aside";
-import { SpaceBadge, StatusBadge } from "@/components/ui/badges";
+import { RelatedColumn } from "@/components/content/related-column";
+import { SpaceBadge, StatusBadge, ThemeChips } from "@/components/ui/badges";
 import { Container } from "@/components/ui/container";
 import { ShareRow } from "@/components/ui/share-row";
 import { VotePanel } from "@/components/debate/vote-panel";
 import { getSession } from "@/lib/auth";
-import { getSpace, type DebateSpace } from "@/lib/constants";
+import {
+  domainOfSpace,
+  getSpace,
+  isDebateClosed,
+  type DebateSpace,
+} from "@/lib/constants";
+import { listArticles } from "@/lib/data/articles";
+import { topicsById } from "@/lib/data/resources";
+import { related } from "@/lib/related";
+import { resolveTopics } from "@/lib/topics";
 import {
   getDebate,
   getDebateAuthor,
@@ -51,30 +61,39 @@ export default async function DebatPage({ params }: Props) {
   const debate = await getDebate(espace as DebateSpace, slug);
   if (!debate) notFound();
 
-  const [author, comments, myVote, session, siblings] = await Promise.all([
-    getDebateAuthor(debate),
-    listComments(debate.id),
-    getMyVote(debate.id),
-    getSession(),
-    listDebates({ space: espace as DebateSpace, limit: 4 }),
-  ]);
+  const [author, comments, myVote, session, debatePool, articlePool, byId] =
+    await Promise.all([
+      getDebateAuthor(debate),
+      listComments(debate.id),
+      getMyVote(debate.id),
+      getSession(),
+      listDebates({ limit: 60 }),
+      listArticles(60),
+      topicsById(),
+    ]);
+
+  const domain = domainOfSpace(debate.space);
+  const topics = resolveTopics(debate.topic_ids ?? [], byId);
+  // Contenus apparentes par thematiques (V3 §10), en bas de page.
+  const relatedArticles = related(debate, articlePool);
+  const relatedDebates = related(debate, debatePool);
 
   const path = `/debats/${debate.space}/${debate.slug}`;
   const signature = byline({ ...debate, author });
   const profession = professionLabel(signature.profession);
-  const closed = Boolean(
-    debate.closes_at && new Date(debate.closes_at).getTime() < Date.now(),
-  );
-  const others = siblings.filter((d) => d.id !== debate.id).slice(0, 3);
+  const closed = isDebateClosed(debate.closes_at);
+  const others = debatePool
+    .filter((d) => d.id !== debate.id && domain.spaces.includes(d.space))
+    .slice(0, 3);
 
   return (
     <Container className="py-8 sm:py-12">
       <Link
-        href={`/debats/${debate.space}`}
+        href={`/debats?domaine=${domain.value}#liste`}
         className="inline-flex items-center gap-2 text-sm text-[var(--muted)] transition-colors hover:text-[var(--accent)]"
       >
         <ArrowLeftIcon size={15} weight="bold" />
-        Espace {space.label}
+        Débats · {domain.label}
       </Link>
 
       {debate.status !== "approved" ? (
@@ -87,8 +106,17 @@ export default async function DebatPage({ params }: Props) {
       ) : null}
 
       <header className="mt-6 max-w-3xl">
-        <SpaceBadge space={debate.space} />
-        <h1 className="display mt-4 text-3xl sm:text-4xl lg:text-[2.65rem]">
+        <div className="flex flex-wrap items-center gap-2">
+          <SpaceBadge space={debate.space} />
+          <ThemeChips topics={topics} max={2} />
+          {closed ? (
+            <span className="inline-flex items-center rounded-full bg-[var(--surface-tertiary)] px-2.5 py-1 text-[11px] font-semibold text-[var(--muted)]">
+              Fermé
+            </span>
+          ) : null}
+        </div>
+        <p className="kicker mt-4">{domain.question}</p>
+        <h1 className="display mt-3 text-3xl sm:text-4xl lg:text-[2.65rem]">
           {debate.question}
         </h1>
         {debate.context ? (
@@ -161,7 +189,7 @@ export default async function DebatPage({ params }: Props) {
           {others.length > 0 ? (
             <aside>
               <h2 className="display-md border-b border-[var(--border)] pb-2 text-base">
-                Dans le même espace
+                Dans le même domaine
               </h2>
               <ul className="mt-3 divide-y divide-[var(--separator)]">
                 {others.map((other) => (
@@ -182,6 +210,36 @@ export default async function DebatPage({ params }: Props) {
           ) : null}
         </div>
       </div>
+
+      {relatedArticles.length + relatedDebates.length > 0 ? (
+        <section className="mt-16 border-t border-[var(--border)] pt-10">
+          <h2 className="display-md text-xl">Pour aller plus loin</h2>
+          <div className="mt-6 grid gap-x-8 gap-y-10 sm:grid-cols-3">
+            {relatedArticles.length > 0 ? (
+              <RelatedColumn
+                title="Actualités apparentées"
+                items={relatedArticles.map((a) => ({
+                  key: a.id,
+                  meta: formatDate(a.published_at ?? a.created_at),
+                  label: a.title,
+                  href: `/actualites/${a.slug}`,
+                }))}
+              />
+            ) : null}
+            {relatedDebates.length > 0 ? (
+              <RelatedColumn
+                title="Débats sur le même sujet"
+                items={relatedDebates.map((d) => ({
+                  key: d.id,
+                  meta: `${d.votes_total} ${d.votes_total > 1 ? "votes" : "vote"}`,
+                  label: d.question,
+                  href: `/debats/${d.space}/${d.slug}`,
+                }))}
+              />
+            ) : null}
+          </div>
+        </section>
+      ) : null}
     </Container>
   );
 }

@@ -52,12 +52,7 @@ export async function ResourcesAside({
       <ul className="mt-4 divide-y divide-[var(--separator)]">
         {resources.map((resource) => (
           <li key={resource.id} className="py-3 first:pt-0 last:pb-0">
-            <a
-              href={resource.url}
-              target="_blank"
-              rel="noreferrer noopener"
-              className="group block"
-            >
+            <Link href={`/ressources/${resource.id}`} className="group block">
               <div className="flex items-center gap-2">
                 <KindBadge kind={resource.kind} />
                 {resource.topics[0] ? (
@@ -70,7 +65,7 @@ export async function ResourcesAside({
               <p className="mt-1 text-xs text-[var(--muted)]">
                 {formatShortDate(resource.published_at ?? resource.created_at)}
               </p>
-            </a>
+            </Link>
           </li>
         ))}
       </ul>
